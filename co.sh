@@ -3,6 +3,7 @@ set -euo pipefail
 
 branch=26.3_fabric
 repos=(
+    "Hazardous=https://github.com/McJtyMods/Hazardous"
     "DeepResonance=https://github.com/McJtyMods/DeepResonance"
     "Trinkets=https://github.com/McJtyMods/FancyTrinkets"
     "LostCities=https://github.com/McJtyMods/LostCities"
@@ -33,7 +34,7 @@ for entry in "${repos[@]}"; do
     checkout="$name"
     if [[ "$name" == LostWorlds ]]; then
         checkout="../LostWorlds_fabric"
-    elif [[ "$name" == RFToolsStorage || "$name" == RFToolsControl || "$name" == DeepResonance || "$name" == NotEnoughWands ]]; then
+    elif [[ "$name" == RFToolsStorage || "$name" == RFToolsControl || "$name" == DeepResonance || "$name" == Hazardous || "$name" == NotEnoughWands ]]; then
         checkout="../${name}_fabric"
     fi
     if [[ -e "$name" || -e "$checkout" ]]; then
