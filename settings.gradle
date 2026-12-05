@@ -14,6 +14,7 @@ plugins {
 
 rootProject.name = '1.21_neo'
 include 'DeepResonance'
+include 'Hazardous'
 include 'LostCities'
 include 'LostSouls'
 //include 'LostRuins'

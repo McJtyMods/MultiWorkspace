@@ -36,6 +36,7 @@ minecraft {
                     modSource project(':Ariente').sourceSets.main
                     modSource project(':ArienteWorld').sourceSets.main
                     modSource project(':DeepResonance').sourceSets.main
+                    modSource project(':Hazardous').sourceSets.main
                     modSource project(':NEW').sourceSets.main
                     modSource project(':Nice').sourceSets.main
                     modSource project(':InteractionWheel').sourceSets.main
@@ -87,6 +88,7 @@ dependencies {
     implementation project(':Ariente')
     implementation project(':ArienteWorld')
     implementation project(':DeepResonance')
+    implementation project(':Hazardous')
     implementation project(':LostCities')
     implementation project(':Radar')
     implementation project(':LostSouls')

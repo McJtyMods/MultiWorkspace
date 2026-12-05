@@ -5,6 +5,7 @@ out/
 
 # Standalone mod repositories checked out for the workspace aggregator
 /DeepResonance/
+/Hazardous/
 /InControl/
 /InteractionWheel/
 /LostCities/
