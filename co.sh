@@ -1,3 +1,7 @@
+if [[ ! -e Hazardous && ! -e ../Hazardous_neo ]]; then
+    git clone --branch 26.2_neo --single-branch https://github.com/McJtyMods/Hazardous ../Hazardous_neo
+fi
+
 if [[ ! -e DeepResonance && ! -e ../DeepResonance_neo ]]; then
     git clone --branch 26.2_neo --single-branch https://github.com/McJtyMods/DeepResonance ../DeepResonance_neo
 fi
