@@ -1,3 +1,7 @@
+if [[ ! -e Hazardous && ! -e ../Hazardous_fabric ]]; then
+    git clone --branch 26.2_fabric --single-branch https://github.com/McJtyMods/Hazardous ../Hazardous_fabric
+fi
+
 if [[ ! -e DeepResonance && ! -e ../DeepResonance_fabric ]]; then
     git clone --branch 26.2_fabric --single-branch https://github.com/McJtyMods/DeepResonance ../DeepResonance_fabric
 fi
