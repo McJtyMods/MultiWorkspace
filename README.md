@@ -45,7 +45,8 @@ Exclude `/gradletools.gradle` in that checkout's `.git/info/exclude`, keep the f
 | `hologui()` | Local source project when included; otherwise `com.github.mcjty:hologui-fabric:26.1.2-0.0.10-beta-fabric-1` |
 | `ariente()` | Local source project when included; otherwise `com.github.mcjty:ariente-fabric:26.1.2-0.0.31-alpha-fabric-1` |
 | `rftoolsbase()` | Included source project; otherwise `com.github.mcjty:rftoolsbase-fabric:${rftoolsbase_version}` (default `26.1.2-7.0.0-fabric`) |
-| `lostcities()`, `patchouli()`, `gamestages()`, `sereneseasons()`, `trinkets()` | Require explicit compatible version properties unless the helper supports an included source project |
+| `patchouli()`, `patchouliRuntime()` | Patchouli 26.1-94 beta for compilation and development runs, respectively |
+| `lostcities()`, `gamestages()`, `sereneseasons()`, `trinkets()` | Require explicit compatible version properties unless the helper supports an included source project |
 | `curios()` | Rejected because the Curios API used by the NeoForge workspace is not a Fabric API |
 
 `top_version`, `mcjtylib_version` and `rftoolsbase_version` select Maven artifact revisions. Runtime mod constraints use base versions without Jenkins suffixes. TOP is optional in the ports' metadata but available during development. `gamestages()` additionally requires `bookshelf_version`.

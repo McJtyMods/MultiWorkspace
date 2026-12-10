@@ -13,6 +13,7 @@ includedMods.each { evaluationDependsOn(it.path) }
 dependencies {
     mc()
     jei()
+    patchouliRuntime()
     top()
     includedMods.each { implementation project(it.path) }
 }

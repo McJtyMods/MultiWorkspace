@@ -6,6 +6,7 @@ project.ext.set("fabric_loader_version", '0.19.3')
 project.ext.set("fabric_version", '0.155.3+26.1.2')
 project.ext.set("forge_config_api_port_version", '26.1.5')
 project.ext.set("jei_version", '29.35.0.95')
+project.ext.set("patchouli_version", project.findProperty('patchouli_version') ?: '26.1-94')
 // Jenkins artifact revisions; fabric.mod.json dependencies use unsuffixed base versions.
 project.ext.set("top_version", project.findProperty('top_version') ?: '26.1.2-14.0.0-fabric-4')
 // Published compilation artifacts; runtime minimums are declared in mod metadata.
@@ -85,7 +86,10 @@ ext.jei = {
     dependencies.runtimeOnly "mezz.jei:jei-${minecraft_version}-fabric:${jei_version}"
 }
 ext.patchouli = {
-    dependencies.implementation "vazkii.patchouli:Patchouli:${requireDependencyVersion('patchouli_version')}"
+    dependencies.compileOnly "vazkii.patchouli:patchouli-fabric:${patchouli_version}"
+}
+ext.patchouliRuntime = {
+    dependencies.localRuntime("vazkii.patchouli:patchouli-fabric:${patchouli_version}") { transitive = false }
 }
 
 ext.gamestages = {
@@ -173,6 +177,7 @@ ext.modpublisher = { curseOptional, curseRequired, modrinthOptional, modrinthReq
             'ariente'         : 'JZNKzzmT',
             'hologui'         : 'Uz48yWr1',
             'rftools-base'    : 'hIO8IsD8',
+            'patchouli'       : 'nU0bVIaL',
             'the-lost-cities' : '8VDCUS3b',
             'the-one-probe'   : 'Eyw0UxEx',
     ]
