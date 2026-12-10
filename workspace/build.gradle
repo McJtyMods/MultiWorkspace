@@ -12,7 +12,13 @@ def includedMods = rootProject.subprojects.findAll { it != project }
 includedMods.each { evaluationDependsOn(it.path) }
 dependencies {
     mc()
-    jei()
+    if (providers.gradleProperty('rrvRuntime').isPresent()) {
+        rrvRuntime()
+        // Mod projects contribute their JEI development dependencies transitively.
+        configurations.runtimeClasspath.exclude(group: 'mezz.jei')
+    } else {
+        jei()
+    }
     patchouliRuntime()
     top()
     includedMods.each { implementation project(it.path) }

@@ -5,6 +5,9 @@ project.ext.set("minecraft_version_range", '=26.1.2')
 project.ext.set("fabric_loader_version", '0.19.3')
 project.ext.set("fabric_version", '0.155.3+26.1.2')
 project.ext.set("forge_config_api_port_version", '26.1.5')
+project.ext.set("rrv_version", "9.0.3+${minecraft_version}-fabric")
+// Jenkins adds a revision suffix when publishing the library to Maven.
+project.ext.set("mcjtylib_rrv_version", '26.1.2-10.0.6-fabric.+')
 project.ext.set("jei_version", '29.35.0.95')
 project.ext.set("patchouli_version", project.findProperty('patchouli_version') ?: '26.1-94')
 // Jenkins artifact revisions; fabric.mod.json dependencies use unsuffixed base versions.
@@ -62,6 +65,12 @@ ext.repos = {
         maven { url "https://maven.k-4u.nl" } // McJtyLib, TOP
         maven { url 'https://maven.fabricmc.net/' }
         maven { url 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/' }
+        exclusiveContent {
+            forRepository {
+                maven { url 'https://api.modrinth.com/maven' }
+            }
+            filter { includeModule('maven.modrinth', 'rrv') }
+        }
         maven { url "https://cursemaven.com" }
         maven { url "https://maven.nucleoid.xyz/releases" }
     }
@@ -84,6 +93,15 @@ ext.energy = {
 ext.jei = {
     dependencies.compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     dependencies.runtimeOnly "mezz.jei:jei-${minecraft_version}-fabric:${jei_version}"
+}
+ext.rrv = {
+    dependencies.compileOnly "maven.modrinth:rrv:${rrv_version}"
+}
+ext.rrvRuntime = {
+    dependencies.runtimeOnly "maven.modrinth:rrv:${rrv_version}"
+    dependencies.runtimeOnly 'net.fabricmc:fabric-loader:0.19.5'
+    // Loom can resolve an older MixinExtras than the workspace mixins need.
+    dependencies.runtimeOnly 'io.github.llamalad7:mixinextras-fabric:0.5.5'
 }
 ext.patchouli = {
     dependencies.compileOnly "vazkii.patchouli:patchouli-fabric:${patchouli_version}"
@@ -109,11 +127,12 @@ ext.top = {
     }
 }
 
-ext.mcjtylib = {
+ext.mcjtylib = { version = mcjtylib_version ->
     if (findProject(':McJtyLib') != null) {
         dependencies.implementation project(':McJtyLib')
     } else {
-        dependencies.implementation "com.github.mcjty:mcjtylib-fabric:${mcjtylib_version}"
+        def artifactVersion = providers.gradleProperty('mcjtylib_version').getOrElse(version)
+        dependencies.implementation "com.github.mcjty:mcjtylib-fabric:${artifactVersion}"
     }
 }
 
