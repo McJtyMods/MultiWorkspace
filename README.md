@@ -68,6 +68,12 @@ Fabric artifact is listed in its [Maven repository](https://maven.blamejared.com
 Trinkets has no default version configured for this branch; an older 26.2 artifact
 is never selected implicitly.
 
+## Reliable Recipe Viewer
+
+Run `./gradlew -PrrvRuntime :workspace:runClient` to test with RRV 9.0.3. Add the same property to `:workspace:runServer` to test recipe sync and inventory transfers with a dedicated server. The flag selects RRV in place of the default JEI development runtime. The development run uses Fabric Loader 0.19.5 with MixinExtras 0.5.5.
+
+Mods with their own RRV integration compile against the matching McJtyLib API. A standalone build without the local library project uses the Jenkins artifact for the RRV-enabled McJtyLib release. Use `-Pmcjtylib_version=<artifact-version>` to select a different compatible artifact.
+
 ## Validation
 
 All three ports build through Multi_fabric and standalone with the published
