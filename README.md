@@ -49,6 +49,12 @@ The local TOP 26.2 Fabric build supplies the API used by this port; common initi
 
 `gamestages()` requires `bookshelf_version` and `gamestages_version`. Other optional integrations require the correspondingly named version property.
 
+## Reliable Recipe Viewer
+
+Run `./gradlew -PrrvRuntime :workspace:runClient` to test with RRV 9.0.3. Add the same property to `:workspace:runServer` to test recipe sync and inventory transfers with a dedicated server. The flag selects RRV in place of the default JEI development runtime. The development run uses Fabric Loader 0.19.5 with MixinExtras 0.5.5.
+
+Mods with their own RRV integration compile against the matching McJtyLib API. A standalone build without the local library project uses the Jenkins artifact for the RRV-enabled McJtyLib release. Use `-Pmcjtylib_version=<artifact-version>` to select a different compatible artifact.
+
 ## Validation
 
 Run `./gradlew :McJtyLib:build :workspace:classes`, then use `:workspace:runClient` and `:workspace:runServer` for game testing. Fabric datagen uses `runDatagen`; mods must supply their own `fabric-datagen` entrypoint.
