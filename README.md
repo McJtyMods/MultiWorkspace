@@ -12,6 +12,9 @@ This workspace contains five separate mod repositories on branch `1.21_fabric`:
 
 Use Java 21, Gradle 8.14.2, and Fabric Loom 1.10.5. `co.sh` checks out these repositories once their Fabric branches are available remotely. Settings support nested checkouts, sibling `<Mod>_fabric` checkouts, and `-Pmod.<Name>=<path>` overrides.
 
+Install a compatible Fabric release of Patchouli, such as 1.21.1-93, to read
+the Ariente Tablet and HoloGui help in game.
+
 ## IntelliJ
 
 Open the root `build.gradle` as a separate IntelliJ project. Set the Gradle JVM to Java 21 and **Gradle user home** to:

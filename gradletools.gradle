@@ -173,6 +173,7 @@ ext.modpublisher = { curseOptional, curseRequired, modrinthOptional, modrinthReq
             'ariente'         : 'JZNKzzmT',
             'hologui'         : 'Uz48yWr1',
             'rftools-base'    : 'hIO8IsD8',
+            'patchouli'       : 'nU0bVIaL',
             'the-lost-cities' : '8VDCUS3b',
             'the-one-probe'   : 'Eyw0UxEx',
     ]
