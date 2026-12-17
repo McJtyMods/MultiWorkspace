@@ -5,12 +5,14 @@ out/
 
 # Standalone mod repositories checked out for the workspace aggregator
 /DeepResonance/
+/FancyTrinkets/
 /InControl/
 /InteractionWheel/
 /LostCities/
 /LostSouls/
 /LostWorlds/
 /McJtyLib/
+/MeeCreeps/
 /ModXNet/
 /NEW/
 /Nice/

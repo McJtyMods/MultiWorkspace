@@ -6,10 +6,13 @@ if [[ ! -e DeepResonance && ! -e ../DeepResonance_neo ]]; then
     git clone --branch 26.3_neo --single-branch https://github.com/McJtyMods/DeepResonance ../DeepResonance_neo
 fi
 
-git clone https://github.com/McJtyMods/FancyTrinkets Trinkets
-pushd Trinkets
-git checkout 1.21_neo
-popd
+if [[ ! -e FancyTrinkets && ! -e ../FancyTrinkets_neo && ! -e Trinkets && ! -e ../Trinkets_neo ]]; then
+    git clone --branch 26.3_neo --single-branch https://github.com/McJtyMods/FancyTrinkets ../FancyTrinkets_neo
+fi
+
+if [[ ! -e MeeCreeps && ! -e ../MeeCreeps_neo ]]; then
+    git clone --branch 26.3_neo --single-branch https://github.com/McJtyMods/MeeCreeps ../MeeCreeps_neo
+fi
 
 git clone https://github.com/McJtyMods/LostCities LostCities
 pushd LostCities

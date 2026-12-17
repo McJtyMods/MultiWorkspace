@@ -19,8 +19,13 @@ def mods = ['McJtyLib', 'TheOneProbe', 'LostCities', 'LostWorlds', 'LostSouls', 
             'Nice', 'InteractionWheel', 'Restrictions', 'SignTastic', 'Radar',
             'DeepResonance', 'Hazardous', 'RFToolsBase', 'RFToolsStorage', 'RFToolsControl',
             'RFToolsDimensions', 'RFToolsPower', 'RFToolsUtility', 'RFToolsBuilder',
-            'Trinkets', 'ModXNet', 'ModHoloGui', 'Ariente', 'ArienteWorld', 'NotEnoughWands']
+            'FancyTrinkets', 'Trinkets', 'MeeCreeps', 'ModXNet', 'ModHoloGui',
+            'Ariente', 'ArienteWorld', 'NotEnoughWands']
 mods.each { mod ->
+    // Older checkouts used Trinkets for the same mod. Load it only once.
+    if (mod == 'Trinkets' && findProject(':FancyTrinkets') != null) {
+        return
+    }
     def configured = providers.gradleProperty("mod.${mod}").orNull
     def candidates = configured ? [file(configured)] : [file(mod), file("../${mod}_neo")]
     def checkout = candidates.find {

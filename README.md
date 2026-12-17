@@ -15,11 +15,13 @@ Open this directory's `build.gradle` in IntelliJ. Available mods are included au
 
 For checkouts elsewhere, pass `-Pmod.TheOneProbe=/path/to/TheOneProbe_neo` (or the corresponding logical mod name). Only include compatible 26.3 checkouts.
 
+The workspace includes `../FancyTrinkets_neo` and `../MeeCreeps_neo` as `:FancyTrinkets` and `:MeeCreeps`. Build both with `./gradlew :FancyTrinkets:build :MeeCreeps:build`. A legacy `Trinkets` checkout is used as `:Trinkets` only when `FancyTrinkets` is absent.
+
 The `workspace` module loads every included mod, including McJtyLib, from its local main source outputs. It provides client and dedicated server runs. The coordinator itself is excluded from `MOD_CLASSES` because it has no mod descriptor. Its runtime classpath excludes jars for mods already loaded from source, so FML does not select a built jar over the source output during debugging. McJtyLib's separate game-test source set is loaded only by its own `runGameTestServer` task. The historical `co.sh` and version-switch scripts predate this branch; use the layout above to provision current checkouts.
 
 The workspace SDK is configured before IDE launch arguments are captured. Asset index and directory arguments must contain resolved values, not literal `{asset_index}` or `{assets_root}` placeholders; unresolved values cause missing menu backgrounds, icons, and sounds. Reload the Gradle projects after changing this configuration to refresh the IntelliJ runs.
 
-After changing workspace run settings, use **Reload All Gradle Projects** in IntelliJ, then run `./gradlew ideSync` from this directory and select **Workspace: Client**. Regenerate existing configurations so their `MOD_CLASSES` no longer contains `workspace%%...`. A launch that reports `workspace/build/resources/main is not a valid mod file` is still using the old configuration; subsequent scan cancellations are a consequence of the loader shutting down.
+After adding checkouts or changing workspace run settings, use **Reload All Gradle Projects** in IntelliJ. Wait for the import to finish, then select **Workspace: Client**. If an old run configuration still lists `workspace%%...` in `MOD_CLASSES`, regenerate it to prevent the loader from treating `workspace/build/resources/main` as a mod.
 
 ## Shared build settings
 
