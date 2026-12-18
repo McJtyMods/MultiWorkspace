@@ -1,26 +1,20 @@
 project.ext.set("mod_group_id", 'com.github.mcjty')
 project.ext.set("mod_authors", 'McJty')
-project.ext.set("minecraft_version", '26.3')
-project.ext.set("minecraft_version_range", '[26.3]')
-project.ext.set("neo_version", '26.3.0.83')
-project.ext.set("neo_version_range", '[26.3.0.83,)')
+project.ext.set("minecraft_version", '26.4')
+project.ext.set("minecraft_version_range", '[26.4]')
+project.ext.set("neo_version", '26.4.0.34-beta')
+project.ext.set("neo_version_range", '[26.4.0.34-beta,)')
 project.ext.set("loader_version_range", '[4,)')
-project.ext.set("jei_version", '31.12.0.65')
-// Maven build suffix only; keep TOP's mod dependency version unchanged.
-project.ext.set("top_version", '26.3_neo-16.0.0-1')
-// Published compilation artifacts; runtime minimums are declared in mod metadata.
-project.ext.set("mcjtylib_version", '26.3-11.0.4.10')
-project.ext.set("hologui_version", '26.3-0.0.10-beta-4')
-project.ext.set("ariente_version", '26.3-0.0.31-alpha-1')
-// Published Jenkins build.
-project.ext.set("rftoolsbase_version", '26.3-9.0.0-1')
-project.ext.set("sereneseasons_version", '26.3-26.1.2.0.7')
-// These integrations have no verified 26.3 release. Supply a version explicitly
-// when one becomes available; never resolve their old 1.21/Forge artifacts.
+project.ext.set("jei_version", '32.5.0.12')
+// Standalone fallback for the first Jenkins build. Integrated builds use the source checkout.
+project.ext.set("top_version", providers.gradleProperty('top_version').getOrElse('26.4_neo-17.0.0-1'))
+project.ext.set("sereneseasons_version", '26.4-26.1.2.0.13')
+// Resolve unpublished ports locally. Require a compatible Maven version only
+// when a standalone build actually requests the corresponding dependency.
 ext.requireDependencyVersion = { name ->
     def value = project.findProperty(name)
     if (!value) {
-        throw new GradleException("No Minecraft 26.3 release configured for ${name}; set -P${name}=<compatible version>")
+        throw new GradleException("No Minecraft 26.4 release configured for ${name}; set -P${name}=<compatible version>")
     }
     value
 }
@@ -104,7 +98,23 @@ ext.mcjtylib = {
     if (findProject(':McJtyLib') != null) {
         dependencies.implementation project(':McJtyLib')
     } else {
-        dependencies.implementation "com.github.mcjty:mcjtylib:${mcjtylib_version}"
+        dependencies.implementation "com.github.mcjty:mcjtylib:${requireDependencyVersion('mcjtylib_version')}"
+    }
+}
+
+ext.hologui = {
+    if (findProject(':ModHoloGui') != null) {
+        dependencies.implementation project(':ModHoloGui')
+    } else {
+        dependencies.implementation("com.github.mcjty:hologui:${requireDependencyVersion('hologui_version')}") { transitive = false }
+    }
+}
+
+ext.ariente = {
+    if (findProject(':Ariente') != null) {
+        dependencies.implementation project(':Ariente')
+    } else {
+        dependencies.implementation("com.github.mcjty:ariente:${requireDependencyVersion('ariente_version')}") { transitive = false }
     }
 }
 

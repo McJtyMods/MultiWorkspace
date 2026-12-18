@@ -37,9 +37,7 @@ runs {
 
 dependencies {
     mc()
-    mcjtylib()
     jei()
-    top()
     mods.each { mod -> implementation project(mod.path) }
 }
 

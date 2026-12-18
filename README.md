@@ -1,65 +1,72 @@
-# MultiWorkspace for Minecraft 26.3 / NeoForge
+# MultiWorkspace for Minecraft 26.4 / NeoForge
 
-Use Java 25. The wrapper uses Gradle 9.2.1 with NeoGradle 7.1.39, targeting NeoForge 26.3.0.83.
+Use JDK 25 and the root wrapper. This branch uses Gradle 9.2.1, NeoGradle 7.1.39 and NeoForge 26.4.0.34-beta.
+The One Probe can run on its own while other mods are being ported.
 
-Open this directory's `build.gradle` in IntelliJ. Available mods are included automatically from nested checkouts (`Multi_neo/McJtyLib`) or sibling checkouts (`../McJtyLib_neo`). Missing mods are skipped. Logical project names stay `:McJtyLib`, `:TheOneProbe`, etc., so dependency helpers resolve source projects consistently.
+## Quick start
+
+Check out the `26.4_neo` branch of The One Probe in `TheOneProbe/` inside
+this workspace. Run these commands from the workspace root.
 
 ```sh
+python3 tools/configure-gradle-home.py
 ./gradlew projects
-./gradlew :McJtyLib:build :McJtyLib:apiJar :workspace:classes
-./gradlew :McJtyLib:portingRegression
-./gradlew :McJtyLib:runGameTestServer
+./gradlew :TheOneProbe:build :TheOneProbe:apiJar :workspace:classes
 ./gradlew :workspace:runClient
-./gradlew :workspace:runServer
 ```
 
-For checkouts elsewhere, pass `-Pmod.TheOneProbe=/path/to/TheOneProbe_neo` (or the corresponding logical mod name). Only include compatible 26.3 checkouts.
+The playable and API jars are in `TheOneProbe/build/libs/`.
+Use `./gradlew :workspace:runServer` for the dedicated server.
 
-The workspace includes `../FancyTrinkets_neo` and `../MeeCreeps_neo` as `:FancyTrinkets` and `:MeeCreeps`. Build both with `./gradlew :FancyTrinkets:build :MeeCreeps:build`. A legacy `Trinkets` checkout is used as `:Trinkets` only when `FancyTrinkets` is absent.
+Open the root `build.gradle` in IntelliJ and reload Gradle after adding mods.
+Select **Workspace: Client**. NeoGradle loads each mod through `modSource`.
+Keep the coordinator out of `MOD_CLASSES` and filter out the built jars of
+included mods. The workspace configures the SDK before IntelliJ captures asset
+arguments so the launch uses the resolved asset index and directory.
 
-The `workspace` module loads every included mod, including McJtyLib, from its local main source outputs. It provides client and dedicated server runs. The coordinator itself is excluded from `MOD_CLASSES` because it has no mod descriptor. Its runtime classpath excludes jars for mods already loaded from source, so FML does not select a built jar over the source output during debugging. McJtyLib's separate game-test source set is loaded only by its own `runGameTestServer` task. The historical `co.sh` and version-switch scripts predate this branch; use the layout above to provision current checkouts.
+## Adding a port
 
-The workspace SDK is configured before IDE launch arguments are captured. Asset index and directory arguments must contain resolved values, not literal `{asset_index}` or `{assets_root}` placeholders; unresolved values cause missing menu backgrounds, icons, and sounds. Reload the Gradle projects after changing this configuration to refresh the IntelliJ runs.
+1. Put each `26.4_neo` checkout in its own directory under the workspace root,
+   such as `McJtyLib/`. Each mod keeps its own Git repository. If the nested
+   checkout is missing, Gradle also checks the sibling path `../McJtyLib_neo`.
+   For a different location use `-Pmod.McJtyLib=/path/to/checkout`.
+2. Run `./gradlew projects` and look for the logical project name, for example
+   `:McJtyLib`. Settings include known checkouts with a `build.gradle` and skip
+   missing ones. For a new mod name update `settings.gradle`, `co.sh` and `.gitignore`.
+3. Build the new project and `:workspace:classes`, then test the combined client.
+   Use `./gradlew :McJtyLib:dependencyInsight --configuration compileClasspath --dependency theoneprobe`
+   to verify that `top()` selects `project :TheOneProbe`.
+4. Also check the standalone build with the corresponding Maven dependencies.
 
-After adding checkouts or changing workspace run settings, use **Reload All Gradle Projects** in IntelliJ. Wait for the import to finish, then select **Workspace: Client**. If an old run configuration still lists `workspace%%...` in `MOD_CLASSES`, regenerate it to prevent the loader from treating `workspace/build/resources/main` as a mod.
+The optional `./co.sh` clones available `26.4_neo` branches into the workspace root.
+It skips existing checkouts and unavailable branches. A legacy `Trinkets` checkout
+is used only when `FancyTrinkets` is absent.
 
 ## Shared build settings
 
-`gradletools.gradle` owns Minecraft/NeoForge versions, repositories, dependency helpers, runs, jars, and publishing. McJtyLib applies this script directly from the root in an integrated build, or from the sibling/parent workspace in a standalone build. Its remote fallback points to `MultiWorkspace/26.3_neo/gradletools.gradle`. Local script copies inside McJtyLib are unnecessary.
+Mods using `gradletools.gradle` should check `-Pgradletools_path`, the integrated
+root, the parent `../gradletools.gradle`, `../Multi_neo/gradletools.gradle` and their standalone
+local script before using the [remote branch](https://raw.githubusercontent.com/McJtyMods/MultiWorkspace/26.4_neo/gradletools.gradle).
+That fallback requires the branch to be published. The One Probe keeps its own
+standalone build settings.
 
-| Helper | 26.3 configuration |
-| --- | --- |
-| `mc()` | NeoForge `26.3.0.83` |
-| `top()` | Source project when included; otherwise `mcjty.theoneprobe:theoneprobe:26.3_neo-16.0.0-1` |
-| `jei()` | 26.3 common/NeoForge APIs and NeoForge runtime `31.12.0.65` |
-| `sereneseasons()` | `26.3-26.1.2.0.7` |
-| `mcjtylib()` | Local source project when included; otherwise the published artifact pinned in `gradletools.gradle` |
-| `rftoolsbase()` | Source project when included; otherwise published artifact `26.3-9.0.0-1` |
-| `lostcities()` | Source project, otherwise require an explicit compatible version |
-| `patchouli()`, `curios()`, `gamestages()` | Require explicit compatible versions |
+The workspace includes all local mod outputs automatically. Declare dependencies
+in the consuming mod. The helpers `top()`, `mcjtylib()`, `rftoolsbase()`,
+`lostcities()`, `hologui()` and `ariente()` select included projects first.
+When the dependency is absent, use a compatible standalone artifact. For
+unpublished ports provide the corresponding version property when an artifact
+is available, for example `-Pmcjtylib_version=<version>`.
 
-JEI's pinned 26.3 release appears on [its Maven repository](https://maven.blamejared.com/mezz/jei/jei-26.3-neoforge/). TOP was available from the existing local 26.3 checkout/Maven installation during port validation. Until it is published, include the TOP checkout or publish it to Maven Local. Helpers never fall back automatically to old Forge/1.21 artifacts. `gamestages()` requires both `bookshelf_version` and `gamestages_version`.
+The One Probe's mod version is `26.4_neo-17.0.0`. The default standalone
+Maven coordinate assumes the first Jenkins build,
+`mcjty.theoneprobe:theoneprobe:26.4_neo-17.0.0-1`. Override the artifact
+version with `-Ptop_version=<version>`. Keep the Jenkins suffix out of mod
+dependency declarations.
 
-Datagen runs are `runClientData` and `runServerData`; output goes to each mod's `src/generated/resources`. Only invoke them for mods that register data providers. Publishing credentials and destinations retain their existing configuration.
-
-## Validation
-
-McJtyLib's main sources compiled against cached 26.3 Minecraft/NeoForge artifacts. Four JUnit checks and eight NeoForge game tests passed, including a runtime load alongside TOP. The sandbox prevented Gradle startup because local networking was unavailable, and blocked dependency downloads. The configured 26.3 JEI artifacts were not cached; compile validation used the cached 26.2 API. Full standalone/workspace Gradle builds, JEI runtime, datagen, and interactive client validation remain to be checked outside that restriction.
-
-The workspace startup fix was checked by evaluating its run configuration and directly launching a headless NeoForge game-test server with all eight currently included source mods and Jenkins McJtyLib `26.3-11.0.1.4`. All seven XNet port regression tests passed. Interactive client startup and Gradle regeneration of IntelliJ run configurations still require verification in the desktop environment.
-
-## HoloGui, Ariente and ArienteWorld
-
-The 26.3 NeoForge workspace includes sibling `ModHoloGui_neo`, `Ariente_neo` and
-`ArienteWorld_neo` checkouts. Their dependency chain uses the local McJtyLib,
-The One Probe, HoloGui and Ariente source sets. The McJtyLib standalone fallback
-is now `26.3-11.0.4`; publish that library and the updated shared script before
-distributing standalone builds of these ports.
-
-The verified Tutorial save is installed under `workspace/run/saves/Tutorial`.
-Launch `:workspace:runClient` and select **Tutorial**. Creation, restart checks,
-camera/tank pixel checks and standalone builds are described in the
-[26.3 port report](../ArienteWorld_neo/PORT_26_3.md).
+`mc()` adds NeoForge, `jei()` supplies JEI 32.5.0.12 and `sereneseasons()`
+uses 26.4-26.1.2.0.13. Set compatible versions explicitly for Curios, Patchouli
+and Game Stages. Check for `runClientData` and `runServerData` on individual
+mods with data providers.
 
 ## Gradle cache isolation
 
@@ -107,19 +114,3 @@ and credentials are not copied; supply any required settings separately.
 When porting the workspace, update `minecraftTarget` in
 `gradle/gradle-home.init.gradle` and use a fresh home for the new target.
 Preserve the wrapper customizations when upgrading Gradle.
-
-## RFToolsStorage
-
-Put the `RFToolsStorage_neo` checkout beside this workspace or use `-Pmod.RFToolsStorage=<path>`. Gradle includes it as `:RFToolsStorage` and loads its sources in workspace runs. Run `./gradlew :RFToolsStorage:build` to build it or `./gradlew :RFToolsStorage:runClientData` to regenerate its resources.
-
-## RFToolsControl
-
-Put the `RFToolsControl_neo` checkout beside this workspace or use `-Pmod.RFToolsControl=<path>`. Gradle includes it as `:RFToolsControl` and loads its sources in workspace runs. Run `./gradlew :RFToolsControl:build` to build it or `./gradlew :RFToolsControl:runClientData` to regenerate its resources.
-
-## DeepResonance
-
-Put the `DeepResonance_neo` checkout beside this workspace or use `-Pmod.DeepResonance=<path>`. Gradle includes it as `:DeepResonance` and loads its sources in workspace runs. Run `./gradlew :DeepResonance:build` to build it or `./gradlew :DeepResonance:runClientData` to regenerate its resources.
-
-## Not Enough Wands
-
-Put the `NotEnoughWands_neo` checkout beside this workspace or use `-Pmod.NotEnoughWands=<path>`. Gradle includes it as `:NotEnoughWands` and loads its sources in workspace runs. Run `./gradlew :NotEnoughWands:build` to build it or `./gradlew :NotEnoughWands:runClientData` to regenerate its resources.

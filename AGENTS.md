@@ -1,9 +1,9 @@
 # AGENTS.md
 
 ## Big picture
-- `Multi_neo` is a **multi-mod NeoForge 26.3 workspace**: root `settings.gradle` includes available nested or sibling standalone mod repos plus a special `workspace` aggregator module.
+- This is the **NeoForge 26.4 MultiWorkspace**. Check out each mod inside this root in a directory such as `TheOneProbe/`. Root `settings.gradle` includes these nested repositories and the `workspace` aggregator. Sibling `*_neo` checkouts remain a fallback.
 - Treat each top-level mod folder (`McJtyLib`, `RFToolsBase`, `RFToolsUtility`, `LostCities`, etc.) as a repo that should still build standalone. The root workspace is mainly for integrated development and debugging.
-- Shared Gradle behavior lives in `gradletools.gradle`; nearly every module `build.gradle` applies that local file, or falls back to the 26.3 remote copy if opened standalone. Standalone McJtyLib applies the sibling `../Multi_neo/gradletools.gradle` directly (or the parent script for nested checkouts).
+- Shared Gradle behavior lives in `gradletools.gradle`. Check for an explicit `gradletools_path`, the integrated root script, `../gradletools.gradle`, `../Multi_neo/gradletools.gradle` and a standalone local script before using the matching 26.4 remote copy. The One Probe is self-contained.
 - `workspace/build.gradle` is the dev runtime hub: it adds every included mod as both `modSource` and `implementation`, so integrated playtesting uses the local checkouts.
 - The workspace coordinator is excluded from NeoGradle's automatic mod sources. Its IDE and Gradle run classpaths filter out jars for included source mods; keep this filtering when changing run configuration to avoid invalid coordinator metadata and duplicate mod discovery.
 
@@ -36,12 +36,13 @@
 - The One Probe is both a dependency and an API surface used by other mods; avoid changes that silently break `mcjty.theoneprobe.api` consumers.
 
 ## Developer workflow
-- Preferred IDE setup comes from the root README: open the **root `build.gradle`** in IntelliJ, run `ideSync`, then use the generated run config for the `workspace` module.
+- Preferred IDE setup comes from the root README: open the **root `build.gradle`** in IntelliJ, reload the Gradle projects, then use the generated run config for the `workspace` module.
 - Command-line work should usually be run from the repo root with project-qualified tasks, for example:
   - `./gradlew :workspace:runClient`
+  - `./gradlew :TheOneProbe:build :TheOneProbe:apiJar :workspace:classes`
   - `./gradlew :RFToolsUtility:build`
   - `./gradlew :RFToolsUtility:runClientData`
 - Important environment note: current builds require **Java 25 to launch Gradle, and the scripts target Java toolchain 25** (`java.toolchain.languageVersion = 25`). A root `gradlew projects` run failed under Java 8 in this workspace, so fix `JAVA_HOME` first if Gradle dies early.
-- McJtyLib has JUnit regression checks for transactions, NBT conversion, and model JSON. Run `:McJtyLib:test` or `:McJtyLib:portingRegression`, plus targeted builds, datagen, and `:workspace` game runs.
+- For the McJtyLib port, keep the JUnit regression checks for transactions, NBT conversion, and model JSON. Run `:McJtyLib:test` or `:McJtyLib:portingRegression`, plus targeted builds, datagen, and `:workspace` game runs.
 - Publishing tasks are conditional: `modrinth` needs `modrinth_token`, `curseforge` needs `curseforge_key`, and some modules publish to a local Maven repo when `local_maven` is set.
 
