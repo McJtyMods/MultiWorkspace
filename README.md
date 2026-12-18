@@ -1,21 +1,26 @@
 # MultiWorkspace for Minecraft 26.4 / Fabric
 
 Use JDK 25 and the root wrapper. This branch uses Gradle 9.8.0, Loom 1.19.7, Fabric Loader 0.20.1 and Fabric API 0.169.4+26.4.
-The One Probe can run on its own while other mods are being ported.
+The One Probe and Lost Cities can run together or independently.
 
 ## Quick start
 
-Check out the `26.4_fabric` branch of The One Probe in `TheOneProbe/` inside
-this workspace. Run these commands from the workspace root.
+Check out the `26.4_fabric` branch of each mod you want to load. Put The One
+Probe in `TheOneProbe/` and Lost Cities in `LostCities/`. Run the following
+commands from the workspace root, skipping builds for absent checkouts.
 
 ```sh
 python3 tools/configure-gradle-home.py
 ./gradlew projects
-./gradlew :TheOneProbe:build :TheOneProbe:apiJar :workspace:classes
+./gradlew :TheOneProbe:build :TheOneProbe:apiJar
+./gradlew :LostCities:build :LostCities:apiJar
+./gradlew :workspace:classes
 ./gradlew :workspace:runClient
 ```
 
-The playable and API jars are in `TheOneProbe/build/libs/`.
+Each mod writes its playable and API jars to its own `build/libs/` directory.
+To check Lost Cities, open **Create New World → More → Cities** and choose
+`onlycities`. Regenerate its block tags with `./gradlew :LostCities:runDatagen`.
 Use `./gradlew :workspace:runServer` for the dedicated server.
 
 Import the root `build.gradle` into IntelliJ. Reload Gradle after adding mods.
