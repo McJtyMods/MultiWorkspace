@@ -12,7 +12,6 @@ def includedMods = rootProject.subprojects.findAll { it != project }
 includedMods.each { evaluationDependsOn(it.path) }
 dependencies {
     mc()
-    mcjtylib()
     if (providers.gradleProperty('rrvRuntime').isPresent()) {
         rrvRuntime()
         // Mod projects contribute their JEI development dependencies transitively.
@@ -20,7 +19,6 @@ dependencies {
     } else {
         jei()
     }
-    top()
     includedMods.each { implementation project(it.path) }
 }
 loom {

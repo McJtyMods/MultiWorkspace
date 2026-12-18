@@ -1,102 +1,80 @@
-# MultiWorkSpace for Minecraft 26.3 / Fabric
+# MultiWorkspace for Minecraft 26.4 / Fabric
 
-Use Java 25, Gradle 9.6.0 and Fabric Loom 1.17.21. These versions follow
-[Fabric's 26.3 porting guidance](https://www.fabricmc.net/2026/09/15/263.html).
+Use JDK 25 and the root wrapper. This branch uses Gradle 9.8.0, Loom 1.19.7, Fabric Loader 0.20.1 and Fabric API 0.169.4+26.4.
+The One Probe can run on its own while other mods are being ported.
 
-Open the root `build.gradle` in IntelliJ. Settings include available nested Fabric
-checkouts such as `Multi_fabric/McJtyLib`, or sibling checkouts such as
-`../McJtyLib_fabric`. Missing mods are skipped. Logical project names remain
-`:McJtyLib`, `:TheOneProbe`, etc. Override paths with `-Pmod.<Name>=<path>`.
+## Quick start
 
-`workspace` collects every included local mod through Loom mod source sets and project
-dependencies. Its client and server runs use those mods without a dummy mod
-entrypoint. IntelliJ Gradle sync generates the combined `Client` and `Server`
-Application configurations. Select `Client` to launch all included mods. Generate
-them explicitly with `./gradlew :workspace:ideaSyncTask` if needed.
-
-The Gradle root name is `26_3_fabric` so Loom's generated module names match
-IntelliJ's imported modules. Reload the Gradle project after updating this setup.
-For an existing configuration with an invalid module, choose
-`26_3_fabric.workspace.main` in its **Use classpath of module** field.
-
-Only include Fabric ports. `co.sh` clones repositories only when their
-`26.3_fabric` branch exists and preserves existing checkout directories.
+Check out the `26.4_fabric` branch of The One Probe in `TheOneProbe/` inside
+this workspace. Run these commands from the workspace root.
 
 ```sh
+python3 tools/configure-gradle-home.py
 ./gradlew projects
-./gradlew :McJtyLib:build :workspace:classes
-./gradlew -PtransferTests :McJtyLib:runTransferTest
-./gradlew -PtransferTests :McJtyLib:runDatagenTest
-./gradlew -PtransferTests -PclientTests :McJtyLib:runClient
+./gradlew :TheOneProbe:build :TheOneProbe:apiJar :workspace:classes
 ./gradlew :workspace:runClient
-./gradlew :workspace:runServer
 ```
 
-The test runs are opt-in; their classes and generated output stay out of release
-jars. `runDatagenTest` writes beneath McJtyLib's `build/` directory. Individual mods
-can use `runDatagen` when they provide a `fabric-datagen` entrypoint.
+The playable and API jars are in `TheOneProbe/build/libs/`.
+Use `./gradlew :workspace:runServer` for the dedicated server.
 
-## Shared build tools
+Import the root `build.gradle` into IntelliJ. Reload Gradle after adding mods.
+Use `./gradlew :workspace:ideaSyncTask` to generate the combined **Client** and
+**Server** configurations. The root name `26_4_fabric` matches IntelliJ's module
+naming. Loom loads the included main source sets directly.
 
-`gradletools.gradle` owns versions, repositories, dependency helpers, runs, access
-wideners, jars and publishing. McJtyLib and the three RFTools/XNet ports find the integrated root script, the
-sibling `Multi_fabric` script, a nested parent script, or the remote `26.3_fabric`
-script. No copied script is needed in those checkouts. Standalone builds
-without a local workspace require the remote branch to have been published.
+Run `./gradlew :TheOneProbe:runClientGameTest` with a graphical display for
+the probe, networking, command screens, blacklist and boat preview checks.
 
-| Helper | Fabric 26.3 configuration |
-| --- | --- |
-| `mc()` | Minecraft 26.3, Loader 0.19.5, Fabric API 0.164.0+26.3 |
-| `config()` | Forge Config API Port 26.3.1, Fabric artifact |
-| `energy()` | Included Team Reborn Energy API 5.0.0 |
-| `top()` | Source project when included; otherwise `mcjty.theoneprobe:theoneprobe:26.3-16.0.0-fabric-1` |
-| `jei()` | JEI common API and Fabric runtime 31.12.0.65 |
-| `mcjtylib()` | Local source project when included; otherwise Jenkins `com.github.mcjty:mcjtylib-fabric:26.3-11.0.4-fabric.7` |
-| `hologui()` | Local source project when included; otherwise `com.github.mcjty:hologui-fabric:26.3-0.0.10-beta-fabric-1` |
-| `ariente()` | Local source project when included; otherwise `com.github.mcjty:ariente-fabric:26.3-0.0.31-alpha-fabric-1` |
-| `rftoolsbase()` | Local source project for the unpublished port; eventual Jenkins fallback uses `rftoolsbase_version=26.3-9.0.0-fabric-1` |
-| `lostcities()` | Source project, otherwise an explicit compatible version property |
-| `trinkets()`, `patchouli()`, `gamestages()`, `sereneseasons()` | Require explicit compatible version properties |
-| `curios()` | Rejects the NeoForge API; use a Fabric accessory integration |
+## Adding a port
 
-TOP's trailing `-1` identifies the Maven build, rather than its mod dependency
-version. Override CI artifact coordinates with `-Ptop_version=<version>` or
-`-Pmcjtylib_version=<version>` when a different build is published. Integrated builds
-always prefer included local mod projects and load their source outputs, including McJtyLib. Power and XNet include the
-sibling RFToolsBase source project for standalone builds until its port is published. JEI's pinned
-Fabric artifact is listed in its [Maven repository](https://maven.blamejared.com/mezz/jei/jei-26.3-fabric/).
-Trinkets has no default version configured for this branch; an older 26.2 artifact
-is never selected implicitly.
+1. Put each `26.4_fabric` checkout in its own directory under the workspace root,
+   such as `McJtyLib/`. Each mod keeps its own Git repository. If the nested
+   checkout is missing, Gradle also checks the sibling path `../McJtyLib_fabric`.
+   For a different location use `-Pmod.McJtyLib=/path/to/checkout`.
+2. Run `./gradlew projects` and look for the logical project name, for example
+   `:McJtyLib`. Settings include known checkouts with a `build.gradle` and skip
+   missing ones. For a new mod name update `settings.gradle`, `co.sh` and `.gitignore`.
+3. Build the new project and `:workspace:classes`, then test the combined client.
+   Use `./gradlew :McJtyLib:dependencyInsight --configuration compileClasspath --dependency theoneprobe`
+   to verify that `top()` selects `project :TheOneProbe`.
+4. Also check the standalone build with the corresponding Maven dependencies.
 
-## Reliable Recipe Viewer
+The optional `./co.sh` clones available `26.4_fabric` branches into the workspace root.
+It skips existing checkouts and unavailable branches. A legacy `Trinkets` checkout
+is used only when `FancyTrinkets` is absent.
 
-Run `./gradlew -PrrvRuntime :workspace:runClient` to test with RRV 9.0.3. Add the same property to `:workspace:runServer` to test recipe sync and inventory transfers with a dedicated server. The flag selects RRV in place of the default JEI development runtime. The development run uses Fabric Loader 0.19.5 with MixinExtras 0.5.5.
+## Shared build settings
 
-Mods with their own RRV integration compile against the matching McJtyLib API. A standalone build without the local library project uses the Jenkins artifact for the RRV-enabled McJtyLib release. Use `-Pmcjtylib_version=<artifact-version>` to select a different compatible artifact.
+Mods using `gradletools.gradle` should check `-Pgradletools_path`, the integrated
+root, the parent `../gradletools.gradle`, `../Multi_fabric/gradletools.gradle` and their standalone
+local script before using the [remote branch](https://raw.githubusercontent.com/McJtyMods/MultiWorkspace/26.4_fabric/gradletools.gradle).
+That fallback requires the branch to be published. The One Probe keeps its own
+standalone build settings.
 
-## Validation
+The workspace includes all local mod outputs automatically. Declare dependencies
+in the consuming mod. The helpers `top()`, `mcjtylib()`, `rftoolsbase()`,
+`lostcities()`, `hologui()` and `ariente()` select included projects first.
+When the dependency is absent, use a compatible standalone artifact. For
+unpublished ports provide the corresponding version property when an artifact
+is available, for example `-Pmcjtylib_version=<version>`.
 
-All three ports build through Multi_fabric and standalone with the published
-Jenkins McJtyLib. The aggregate workspace classes also compile, including the
-existing Fabric mods. All 15 combined JUnit checks, all three Gradle datagen runs,
-and McJtyLib's native transfer, datagen and SDL client regression checks pass. Native codec
-checks cover all four ore features, 16 placement modifier round trips, and legacy
-facade block properties and attachment persistence.
+The One Probe's mod version is `26.4-17.0.0-fabric`. The default standalone
+Maven coordinate assumes the first Jenkins build,
+`mcjty.theoneprobe:theoneprobe:26.4-17.0.0-fabric-1`. Override the artifact
+version with `-Ptop_version=<version>`. Keep the Jenkins suffix out of mod
+dependency declarations.
 
-The in-world client integration test passes with the patched library source via
-a temporary Gradle dependency substitution used only for validation. Release
-standalone builds use Jenkins, while integrated development runs use the local library.
+`mc()` adds Minecraft, Fabric Loader and Fabric API. `config()` supplies
+Forge Config API Port 26.4.2 and `energy()` bundles Team Reborn Energy 5.0.0.
+Use `runDatagen` on mods with a data generation entrypoint.
 
-```sh
-./gradlew :RFToolsBase:build :RFToolsPower:build :RFToolsUtility:build :ModXNet:build :workspace:classes
-./gradlew -PfabricPortTests :RFToolsBase:runClientGameTest
-```
-
-The client fixture checks native energy and inventory rollback, fluid rounding,
-menus, legacy facade persistence, facade removal, cable/antenna models and cable
-outlines while holding a connector. JEI starts alongside the mods; recipe transfer
-interactions were not tested. Use Java 25 for the Gradle JVM and launch tests
-from a desktop session with an available SDL video device.
+The development runtime defaults to JEI 32.5.0.12. To use Reliable Recipe
+Viewer 9.0.4, run `./gradlew -PrrvRuntime :workspace:runClient` or pass the
+same property to `:workspace:runServer`. The workspace excludes transitive
+JEI runtime dependencies in that mode. Standalone mods using
+`mcjtylib(mcjtylib_rrv_version)` can specify `-Pmcjtylib_rrv_version=<version>`
+or use the standard `mcjtylib_version` fallback.
 
 ## Gradle cache isolation
 
@@ -144,48 +122,3 @@ and credentials are not copied; supply any required settings separately.
 When porting the workspace, update `minecraftTarget` in
 `gradle/gradle-home.init.gradle` and use a fresh home for the new target.
 Preserve the wrapper customizations when upgrading Gradle.
-
-## Ariente Fabric ports
-
-The workspace includes sibling `ModHoloGui_fabric`, `Ariente_fabric` and
-`ArienteWorld_fabric` checkouts on `26.3_fabric`. Build them with
-`./gradlew :ModHoloGui:build :Ariente:build :ArienteWorld:build :workspace:classes`.
-Development runs load every included mod's compiled source directories.
-
-The `hologui()` and `ariente()` helpers select Jenkins fallbacks when `ModHoloGui`
-and `Ariente` are not included. Override their artifact versions with
-`-Phologui_version=<version>` and `-Pariente_version=<version>`; included local
-sources always take precedence.
-
-Create and validate the tutorial from `ArienteWorld_fabric` with
-`python3 tools/create_tutorial.py`, then reload and install it with
-`python3 tools/create_tutorial.py --verify --saves ../Multi_fabric/workspace/runs/client/saves`.
-The combined Client run finds the world under **Tutorial**.
-
-## RFToolsUtility Fabric
-
-The sibling `RFToolsUtility_fabric` checkout is included as `:RFToolsUtility` by
-`settings.gradle` and loaded from source in the combined Client and Server runs.
-It uses the included McJtyLib, RFToolsBase, and The One Probe projects.
-
-```sh
-./gradlew :RFToolsUtility:build :workspace:classes
-./gradlew :RFToolsUtility:runDatagen
-./gradlew -PutilityPortTests :RFToolsUtility:runClientGameTest
-```
-
-## RFToolsStorage
-
-Put the `RFToolsStorage_fabric` checkout beside this workspace or use `-Pmod.RFToolsStorage=<path>`. Gradle includes it as `:RFToolsStorage` and loads its sources in workspace runs. Run `./gradlew :RFToolsStorage:build` to build it or `./gradlew :RFToolsStorage:runDatagen` to regenerate its resources.
-
-## RFToolsControl
-
-Put the `RFToolsControl_fabric` checkout beside this workspace or use `-Pmod.RFToolsControl=<path>`. Gradle includes it as `:RFToolsControl` and loads its sources in workspace runs. Run `./gradlew :RFToolsControl:build` to build it or `./gradlew :RFToolsControl:runDatagen` to regenerate its resources.
-
-## DeepResonance
-
-Put the `DeepResonance_fabric` checkout beside this workspace or use `-Pmod.DeepResonance=<path>`. Gradle includes it as `:DeepResonance` and loads its sources in workspace runs. Run `./gradlew :DeepResonance:build` to build it or `./gradlew :DeepResonance:runDatagen` to regenerate its resources.
-
-## Not Enough Wands
-
-Put the `NotEnoughWands_fabric` checkout beside this workspace or use `-Pmod.NotEnoughWands=<path>`. Gradle includes it as `:NotEnoughWands` and loads its sources in workspace runs. Run `./gradlew :NotEnoughWands:build` to build it or `./gradlew :NotEnoughWands:runDatagen` to regenerate its resources.
