@@ -1,13 +1,16 @@
 # MultiWorkspace for Minecraft 26.1.2 / NeoForge
 
+Use `./co.sh` to clone missing mods into this workspace. Each mod has its own Git repository in a directory such as `McJtyLib/`. Existing checkouts are preserved.
+
 Use Java 25. The wrapper runs Gradle 9.2.1 with NeoGradle 7.1.38.
 
-Open this directory's `build.gradle` in IntelliJ. Available mods are included automatically from either nested checkouts (`Multi_neo/McJtyLib`) or sibling checkouts (`../McJtyLib_neo`). Missing mods are skipped. Logical project names stay `:McJtyLib`, `:TheOneProbe`, etc., so shared dependency helpers resolve source projects consistently.
+Open this directory's `build.gradle` in IntelliJ. Available mods are included automatically from nested checkouts such as `McJtyLib/`. Missing mods are skipped. Logical project names stay `:McJtyLib`, `:TheOneProbe`, etc., so shared dependency helpers resolve source projects consistently.
 
 For checkouts elsewhere, pass their location as a Gradle property:
 
 ```sh
 ./gradlew projects
+./gradlew :InControl:build
 ./gradlew :workspace:runClient -Pmod.TheOneProbe=/path/to/Top26_1_2
 ./gradlew :workspace:runServer
 ./gradlew :McJtyLib:build
@@ -53,8 +56,8 @@ Game testing should use `:workspace:runClient` and `:workspace:runServer`. The h
 
 ## HoloGui, Ariente and ArienteWorld
 
-The `26.1.2_neo` branches use sibling checkouts `../ModHoloGui_neo`,
-`../Ariente_neo` and `../ArienteWorld_neo`. Build them with:
+The `26.1.2_neo` branches use nested checkouts `ModHoloGui`,
+`Ariente` and `ArienteWorld`. Build them with:
 
 ```sh
 ./gradlew :ModHoloGui:build :Ariente:build :ArienteWorld:build :workspace:classes
@@ -65,14 +68,14 @@ The `26.1.2_neo` branches use sibling checkouts `../ModHoloGui_neo`,
 With Java 25 selected, create and install the playable tutorial from ArienteWorld:
 
 ```sh
-cd ../ArienteWorld_neo
+cd ArienteWorld
 python3 tools/create_tutorial.py
-python3 tools/create_tutorial.py --verify --saves ../Multi_neo/workspace/run/saves
+python3 tools/create_tutorial.py --verify --saves ../workspace/run/saves
 ```
 
 Launch `:workspace:runClient` and select **Tutorial**. Generation and verification
-use an isolated dedicated server. See the [port report](../ArienteWorld_neo/PORT_26_1_2.md)
-and [tutorial instructions](../ArienteWorld_neo/README.md#tutorial-save) for
+use an isolated dedicated server. See the [port report](ArienteWorld/PORT_26_1_2.md)
+and [tutorial instructions](ArienteWorld/README.md#tutorial-save) for
 repeatable render and sound checks using disposable copies.
 
 ## IntelliJ client assets and source dependencies
@@ -142,16 +145,16 @@ Preserve the wrapper customizations when upgrading Gradle.
 
 ## RFToolsStorage
 
-Put the `RFToolsStorage_neo` checkout beside this workspace or use `-Pmod.RFToolsStorage=<path>`. Gradle includes it as `:RFToolsStorage` and loads its sources in workspace runs. Run `./gradlew :RFToolsStorage:build` to build it or `./gradlew :RFToolsStorage:runClientData` to regenerate its resources.
+Put the `RFToolsStorage` checkout inside this workspace or use `-Pmod.RFToolsStorage=<path>`. Gradle includes it as `:RFToolsStorage` and loads its sources in workspace runs. Run `./gradlew :RFToolsStorage:build` to build it or `./gradlew :RFToolsStorage:runClientData` to regenerate its resources.
 
 ## RFToolsControl
 
-Put the `RFToolsControl_neo` checkout beside this workspace or use `-Pmod.RFToolsControl=<path>`. Gradle includes it as `:RFToolsControl` and loads its sources in workspace runs. Run `./gradlew :RFToolsControl:build` to build it or `./gradlew :RFToolsControl:runClientData` to regenerate its resources.
+Put the `RFToolsControl` checkout inside this workspace or use `-Pmod.RFToolsControl=<path>`. Gradle includes it as `:RFToolsControl` and loads its sources in workspace runs. Run `./gradlew :RFToolsControl:build` to build it or `./gradlew :RFToolsControl:runClientData` to regenerate its resources.
 
 ## DeepResonance
 
-Put the `DeepResonance_neo` checkout beside this workspace or use `-Pmod.DeepResonance=<path>`. Gradle includes it as `:DeepResonance` and loads its sources in workspace runs. Run `./gradlew :DeepResonance:build` to build it or `./gradlew :DeepResonance:runClientData` to regenerate its resources.
+Put the `DeepResonance` checkout inside this workspace or use `-Pmod.DeepResonance=<path>`. Gradle includes it as `:DeepResonance` and loads its sources in workspace runs. Run `./gradlew :DeepResonance:build` to build it or `./gradlew :DeepResonance:runClientData` to regenerate its resources.
 
 ## Not Enough Wands
 
-Put the `NotEnoughWands_neo` checkout beside this workspace or use `-Pmod.NotEnoughWands=<path>`. Gradle includes it as `:NotEnoughWands` and loads its sources in workspace runs. Run `./gradlew :NotEnoughWands:build` to build it or `./gradlew :NotEnoughWands:runClientData` to regenerate its resources.
+Put the `NotEnoughWands` checkout inside this workspace or use `-Pmod.NotEnoughWands=<path>`. Gradle includes it as `:NotEnoughWands` and loads its sources in workspace runs. Run `./gradlew :NotEnoughWands:build` to build it or `./gradlew :NotEnoughWands:runClientData` to regenerate its resources.
