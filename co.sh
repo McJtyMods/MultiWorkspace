@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-branch=26.3_fabric
+cd -- "$(dirname -- "$0")"
+loader=fabric
+branch=26.3_$loader
 repos=(
     "Hazardous=https://github.com/McJtyMods/Hazardous"
     "DeepResonance=https://github.com/McJtyMods/DeepResonance"
-    "Trinkets=https://github.com/McJtyMods/FancyTrinkets"
+    "FancyTrinkets=https://github.com/McJtyMods/FancyTrinkets"
     "LostCities=https://github.com/McJtyMods/LostCities"
     "LostWorlds=https://github.com/McJtyMods/LostWorlds"
     "McJtyLib=https://github.com/McJtyMods/McJtyLib"
+    "MeeCreeps=https://github.com/McJtyMods/MeeCreeps"
     "ModXNet=https://github.com/McJtyMods/XNet"
     "NotEnoughWands=https://github.com/romelo333/notenoughwands1.8.8"
     "Nice=https://github.com/McJtyMods/Nice"
@@ -25,24 +28,24 @@ repos=(
     "LostSouls=https://github.com/McJtyMods/LostSouls"
     "Radar=https://github.com/McJtyMods/LostRadar"
     "InteractionWheel=https://github.com/McJtyMods/InteractionWheel"
+    "ModHoloGui=https://github.com/McJtyMods/HoloGui"
+    "Ariente=https://github.com/McJtyMods/Ariente"
+    "ArienteWorld=https://github.com/McJtyMods/ArienteWorld"
     "TheOneProbe=https://github.com/McJtyMods/TheOneProbe"
 )
 
 for entry in "${repos[@]}"; do
     name=${entry%%=*}
     url=${entry#*=}
-    checkout="$name"
-    if [[ "$name" == LostWorlds ]]; then
-        checkout="../LostWorlds_fabric"
-    elif [[ "$name" == RFToolsStorage || "$name" == RFToolsControl || "$name" == DeepResonance || "$name" == Hazardous || "$name" == NotEnoughWands ]]; then
-        checkout="../${name}_fabric"
-    fi
-    if [[ -e "$name" || -e "$checkout" ]]; then
+    if [[ -e "$name" || -e "../${name}_${loader}" ]]; then
         printf 'Keeping existing checkout: %s\n' "$name"
         continue
     fi
+    if [[ "$name" == FancyTrinkets && ( -e Trinkets || -e "../Trinkets_${loader}" ) ]]; then
+        continue
+    fi
     if git ls-remote --exit-code --heads "$url" "$branch" >/dev/null; then
-        git clone --branch "$branch" --single-branch "$url" "$checkout"
+        git clone --branch "$branch" --single-branch "$url" "$name"
     else
         printf 'Skipping %s: %s is unavailable\n' "$name" "$branch"
     fi
