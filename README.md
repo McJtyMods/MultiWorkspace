@@ -17,11 +17,7 @@ the Ariente Tablet and HoloGui help in game.
 
 ## IntelliJ
 
-Open the root `build.gradle` as a separate IntelliJ project. Set the Gradle JVM to Java 21 and **Gradle user home** to:
-
-```
-/data/Projects/Multi21_fabric/.gradle-user-home
-```
+Open the root `build.gradle` as a separate IntelliJ project. Set the Gradle JVM to Java 21. For **Gradle user home**, select the `.gradle-user-home` directory in this workspace root.
 
 Run `python3 tools/configure-gradle-home.py` to prepare the isolated home and its Minecraft/loader guard. The wrapper selects this home automatically; IntelliJ's Gradle user home field must be set in Settings > Build, Execution, Deployment > Build Tools > Gradle. IntelliJ stores that field outside the repository's Gradle configuration XML.
 
