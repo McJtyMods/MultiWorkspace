@@ -1,6 +1,8 @@
 # MultiWorkSpace for Minecraft 26.1.2 / Fabric
 
-Use Java 25, Gradle 9.5.1 and Fabric Loom 1.17.17. Open the root `build.gradle` in IntelliJ. Settings include available nested checkouts or sibling `*_fabric` checkouts, including `RFToolsBase_fabric`, `RFToolsPower_fabric`, `RFToolsUtility_fabric` and `ModXNet_fabric`. Missing mods are skipped. Override a checkout location with `-Pmod.<Name>=<path>`.
+Use `./co.sh` to clone missing mods into this workspace. Each mod has its own Git repository in a directory such as `McJtyLib/`. Existing checkouts are preserved.
+
+Use Java 25, Gradle 9.5.1 and Fabric Loom 1.17.17. Open the root `build.gradle` in IntelliJ. Settings include available nested checkouts, including `RFToolsBase`, `RFToolsPower`, `RFToolsUtility` and `ModXNet`. Missing mods are skipped. Override a checkout location with `-Pmod.<Name>=<path>`.
 
 Refreshing Gradle in IntelliJ generates `Client` and `Server` run configurations for the combined workspace. To generate them from the command line, run `./gradlew :workspace:ideaSyncTask`. Loom's IDE configuration generation is explicitly enabled for this subproject.
 
@@ -10,6 +12,7 @@ McJtyLib, The One Probe, and other included mods always use local source checkou
 
 ```sh
 ./gradlew projects
+./gradlew :InControl:build
 ./gradlew :RFToolsBase:build :RFToolsPower:build :RFToolsUtility:build :ModXNet:build :workspace:classes
 ./gradlew :workspace:runClient
 ./gradlew :workspace:runServer
@@ -23,14 +26,7 @@ The `workspace` module declares every included mod as a Loom mod source set and 
 
 `gradletools.gradle` centralizes versions, repositories, dependencies, development runs, access wideners, jars and publishing. Modules apply the workspace root script, then an optional standalone local copy, then the remote `26.1.2_fabric` script. `access()` discovers `src/main/resources/<mod_id>.accesswidener`.
 
-Until the branch is published, copy the script into each standalone checkout:
-
-```sh
-# From a sibling *_fabric checkout
-cp ../Multi_fabric/gradletools.gradle gradletools.gradle
-```
-
-Exclude `/gradletools.gradle` in that checkout's `.git/info/exclude`, keep the files identical and do not commit the copy. RFToolsPower and XNet standalone settings include sibling RFToolsBase sources when available. Isolated CI builds need a published RFToolsBase Fabric artifact, selected with `-Prftoolsbase_version=<published-version>`.
+Standalone builds can load `../gradletools.gradle` directly from the parent workspace. RFToolsPower and XNet standalone settings include sibling RFToolsBase sources when available. Isolated CI builds need a published RFToolsBase Fabric artifact, selected with `-Prftoolsbase_version=<published-version>`.
 
 ## Dependencies
 
@@ -120,8 +116,8 @@ Preserve the wrapper customizations when upgrading Gradle.
 
 ## Ariente Fabric ports
 
-The workspace includes sibling `ModHoloGui_fabric`, `Ariente_fabric` and
-`ArienteWorld_fabric` checkouts on `26.1.2_fabric`. Build them with
+The workspace includes nested `ModHoloGui`, `Ariente` and
+`ArienteWorld` checkouts on `26.1.2_fabric`. Build them with
 `./gradlew :ModHoloGui:build :Ariente:build :ArienteWorld:build :workspace:classes`.
 Development runs load every included mod's compiled source directories.
 
@@ -130,14 +126,14 @@ and `Ariente` are not included. Override their artifact versions with
 `-Phologui_version=<version>` and `-Pariente_version=<version>`; included local
 sources always take precedence.
 
-Create and validate the tutorial from `ArienteWorld_fabric` with
+Create and validate the tutorial from `ArienteWorld` with
 `python3 tools/create_tutorial.py`, then reload and install it with
-`python3 tools/create_tutorial.py --verify --saves ../Multi_fabric/workspace/runs/client/saves`.
+`python3 tools/create_tutorial.py --verify --saves ../workspace/runs/client/saves`.
 The combined Client run finds the world under **Tutorial**.
 
 ## RFToolsUtility Fabric
 
-The sibling `RFToolsUtility_fabric` checkout is included as `:RFToolsUtility` by
+The nested `RFToolsUtility` checkout is included as `:RFToolsUtility` by
 `settings.gradle` and loaded from source in the combined Client and Server runs.
 It uses the included McJtyLib, RFToolsBase, and The One Probe projects.
 
@@ -149,16 +145,16 @@ It uses the included McJtyLib, RFToolsBase, and The One Probe projects.
 
 ## RFToolsStorage
 
-Put the `RFToolsStorage_fabric` checkout beside this workspace or use `-Pmod.RFToolsStorage=<path>`. Gradle includes it as `:RFToolsStorage` and loads its sources in workspace runs. Run `./gradlew :RFToolsStorage:build` to build it or `./gradlew :RFToolsStorage:runDatagen` to regenerate its resources.
+Put the `RFToolsStorage` checkout inside this workspace or use `-Pmod.RFToolsStorage=<path>`. Gradle includes it as `:RFToolsStorage` and loads its sources in workspace runs. Run `./gradlew :RFToolsStorage:build` to build it or `./gradlew :RFToolsStorage:runDatagen` to regenerate its resources.
 
 ## RFToolsControl
 
-Put the `RFToolsControl_fabric` checkout beside this workspace or use `-Pmod.RFToolsControl=<path>`. Gradle includes it as `:RFToolsControl` and loads its sources in workspace runs. Run `./gradlew :RFToolsControl:build` to build it or `./gradlew :RFToolsControl:runDatagen` to regenerate its resources.
+Put the `RFToolsControl` checkout inside this workspace or use `-Pmod.RFToolsControl=<path>`. Gradle includes it as `:RFToolsControl` and loads its sources in workspace runs. Run `./gradlew :RFToolsControl:build` to build it or `./gradlew :RFToolsControl:runDatagen` to regenerate its resources.
 
 ## DeepResonance
 
-Put the `DeepResonance_fabric` checkout beside this workspace or use `-Pmod.DeepResonance=<path>`. Gradle includes it as `:DeepResonance` and loads its sources in workspace runs. Run `./gradlew :DeepResonance:build` to build it or `./gradlew :DeepResonance:runDatagen` to regenerate its resources.
+Put the `DeepResonance` checkout inside this workspace or use `-Pmod.DeepResonance=<path>`. Gradle includes it as `:DeepResonance` and loads its sources in workspace runs. Run `./gradlew :DeepResonance:build` to build it or `./gradlew :DeepResonance:runDatagen` to regenerate its resources.
 
 ## Not Enough Wands
 
-Put the `NotEnoughWands_fabric` checkout beside this workspace or use `-Pmod.NotEnoughWands=<path>`. Gradle includes it as `:NotEnoughWands` and loads its sources in workspace runs. Run `./gradlew :NotEnoughWands:build` to build it or `./gradlew :NotEnoughWands:runDatagen` to regenerate its resources.
+Put the `NotEnoughWands` checkout inside this workspace or use `-Pmod.NotEnoughWands=<path>`. Gradle includes it as `:NotEnoughWands` and loads its sources in workspace runs. Run `./gradlew :NotEnoughWands:build` to build it or `./gradlew :NotEnoughWands:runDatagen` to regenerate its resources.
