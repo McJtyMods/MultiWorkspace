@@ -4,16 +4,23 @@ build/
 out/
 
 # Standalone mod repositories checked out for the workspace aggregator
+/Ariente/
+/ArienteWorld/
 /DeepResonance/
+/FancyTrinkets/
+/Hazardous/
 /InControl/
 /InteractionWheel/
 /LostCities/
 /LostSouls/
 /LostWorlds/
 /McJtyLib/
+/MeeCreeps/
+/ModHoloGui/
 /ModXNet/
 /NEW/
 /Nice/
+/NotEnoughWands/
 /RFToolsBase/
 /RFToolsBuilder/
 /RFToolsControl/
