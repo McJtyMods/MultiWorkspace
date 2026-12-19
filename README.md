@@ -1,24 +1,31 @@
 # MultiWorkspace for Minecraft 26.4 / Fabric
 
 Use JDK 25 and the root wrapper. This branch uses Gradle 9.8.0, Loom 1.19.7, Fabric Loader 0.20.1 and Fabric API 0.169.4+26.4.
-The One Probe and Lost Cities can run together or independently.
+The One Probe, Lost Cities and In Control can run together or independently.
 
 ## Quick start
 
 Check out the `26.4_fabric` branch of each mod you want to load. Put The One
-Probe in `TheOneProbe/` and Lost Cities in `LostCities/`. Run the following
-commands from the workspace root, skipping builds for absent checkouts.
+Probe in `TheOneProbe/`, Lost Cities in `LostCities/` and In Control in
+`InControl/`. Run these commands from the workspace root, skipping builds
+for absent checkouts.
 
 ```sh
 python3 tools/configure-gradle-home.py
 ./gradlew projects
 ./gradlew :TheOneProbe:build :TheOneProbe:apiJar
 ./gradlew :LostCities:build :LostCities:apiJar
+./gradlew :InControl:build
 ./gradlew :workspace:classes
 ./gradlew :workspace:runClient
 ```
 
-Each mod writes its playable and API jars to its own `build/libs/` directory.
+Each mod writes its jars to its own `build/libs/` directory.
+To check In Control, enter a world with commands enabled, run
+`/incontrol debug`, summon a mob and look at it while pressing **I**.
+Edit the JSON rules in `config/incontrol/` under the run directory and
+use `/incontrol reload` to apply them.
+
 To check Lost Cities, open **Create New World → More → Cities** and choose
 `onlycities`. Regenerate its block tags with `./gradlew :LostCities:runDatagen`.
 Use `./gradlew :workspace:runServer` for the dedicated server.
